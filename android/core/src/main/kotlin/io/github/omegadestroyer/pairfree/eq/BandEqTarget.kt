@@ -11,7 +11,7 @@ import io.github.omegadestroyer.pairfree.protocol.toLayout
  * reports (so each model shows what it supports), its presets are the ones the earbuds apply, and the frames are the session's own. Nothing here
  * is specific to a brand; a brand gets its graphic EQ by implementing [BandEq] (docs/DESIGN.md, Sound).
  */
-class BandEqTarget(val source: BandEq) : EqTarget {
+class BandEqTarget(val source: BandEq, override val parametric: ParametricEqTarget? = null) : EqTarget {
     private val hz = source.eqBandsHz
 
     override val reportsEq: Boolean = source.eqReportsState

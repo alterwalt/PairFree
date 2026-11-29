@@ -48,28 +48,36 @@ import io.github.omegadestroyer.pairfree.ui.theme.Look
 
 @Composable
 fun PairFreeApp(vm: AppViewModel = viewModel()) {
-    LifecycleStartEffect(vm) {
-        vm.onStart()
-        onStopOrDispose { vm.onStop() }
-    }
-    val hasPermission by vm.hasPermission.collectAsStateWithLifecycle()
-    val status by vm.connection.status.collectAsStateWithLifecycle()
-    val capture by vm.capture.collectAsStateWithLifecycle()
-    val earbuds by vm.connection.state.collectAsStateWithLifecycle()
-    Box(
-        Modifier
-            .fillMaxSize()
-            .background(Look.colors.background)
-            .safeDrawingPadding(),
+    val editor: io.github.omegadestroyer.pairfree.eq.ParametricEditorViewModel = viewModel()
+    val peqPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument(), editor::importDocument)
+    val screens = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
+    androidx.compose.runtime.CompositionLocalProvider(
+        LocalPeqEditor provides editor,
+        LocalPeqImport provides { peqPicker.launch(arrayOf("text/*", "application/octet-stream")) },
     ) {
-        val current = status
-        // One call site for both, so the open tab survives a reconnect.
-        val shown = (current as? LinkStatus.Connected)?.device ?: (current as? LinkStatus.Reconnecting)?.device
-        when {
-            capture != Capture.Closed -> CaptureScreen(capture, vm, earbuds.firmware?.code.takeIf { status is LinkStatus.Connected })
-            !hasPermission -> PermissionScreen(vm::onPermissionResult)
-            shown != null -> ConnectedScreen(vm, shown, live = current is LinkStatus.Connected)
-            else -> NotConnectedScreen(vm, current)
+        LifecycleStartEffect(vm) {
+            vm.onStart()
+            onStopOrDispose { vm.onStop() }
+        }
+        val hasPermission by vm.hasPermission.collectAsStateWithLifecycle()
+        val status by vm.connection.status.collectAsStateWithLifecycle()
+        val capture by vm.capture.collectAsStateWithLifecycle()
+        val earbuds by vm.connection.state.collectAsStateWithLifecycle()
+        Box(
+            Modifier
+                .fillMaxSize()
+                .background(Look.colors.background)
+                .safeDrawingPadding(),
+        ) {
+            val current = status
+            // One call site for both, so the open tab survives a reconnect.
+            val shown = (current as? LinkStatus.Connected)?.device ?: (current as? LinkStatus.Reconnecting)?.device
+            when {
+                capture != Capture.Closed -> CaptureScreen(capture, vm, earbuds.firmware?.code.takeIf { status is LinkStatus.Connected })
+                !hasPermission -> PermissionScreen(vm::onPermissionResult)
+                shown != null -> screens.SaveableStateProvider(shown.address) { ConnectedScreen(vm, shown, live = current is LinkStatus.Connected) }
+                else -> NotConnectedScreen(vm, current)
+            }
         }
     }
 }

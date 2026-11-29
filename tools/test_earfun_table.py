@@ -31,7 +31,7 @@ class EarfunTable(unittest.TestCase):
     def test_summary(self):
         s = gen.summary()
         self.assertEqual(len(self.data["devices"]), s["models"])
-        self.assertEqual([], s["tested"], "no EarFun model tried with PairFree yet")
+        self.assertEqual(["EarFun Air Pro 4+"], s["tested"], "TW700 firmware 1.3.7 hardware verification")
 
     def test_rows(self):
         pro4 = self.row("TW600")
@@ -39,6 +39,10 @@ class EarfunTable(unittest.TestCase):
         self.assertEqual("ANC (standard, balanced, adaptive, adapts to your ears, wind), ambient (full)", pro4["Noise control"])
         self.assertIn("10-band EQ with presets", pro4["Also"])
         self.assertEqual("Not tested", pro4["Status"])
+        pro4plus = self.row("TW700")
+        self.assertEqual("Tested (TW700 only)", pro4plus["Status"])
+        self.assertIn("native parametric EQ (TW700 only; Android)", pro4plus["Also"])
+        self.assertIn("HARDWARE_VERIFICATION_TW700.md", pro4plus["Model"])
         self.assertEqual("ANC (standard, adaptive, wind), ambient", self.row("TW220")["Noise control"])
         self.assertEqual(("Headphones", "Not yet (BES (or BT8931H))"), (self.row("HP200")["Type"], self.row("HP200")["Status"]))
 

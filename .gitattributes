@@ -10,3 +10,6 @@ gradlew text eol=lf
 # App assets go into the APK byte for byte. Keep them exactly as committed, so a build
 # on Windows matches F-Droid's build on Linux (reproducible builds).
 android/app/src/main/assets/** -text
+
+# The import regression must retain the supplied CRLF bytes on every checkout.
+data/earfun/presets/squiglink-regression.txt -text whitespace=cr-at-eol

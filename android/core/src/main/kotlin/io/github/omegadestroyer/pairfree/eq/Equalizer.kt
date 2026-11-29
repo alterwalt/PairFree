@@ -10,6 +10,7 @@ import io.github.omegadestroyer.pairfree.eq.Stored.string
 import io.github.omegadestroyer.pairfree.protocol.EqBand
 import io.github.omegadestroyer.pairfree.protocol.EqLayout
 import io.github.omegadestroyer.pairfree.protocol.EqPreset
+import io.github.omegadestroyer.pairfree.protocol.ParametricPreset
 import io.github.omegadestroyer.pairfree.protocol.Model
 import io.github.omegadestroyer.pairfree.protocol.sameCurve
 import kotlinx.coroutines.CoroutineScope
@@ -45,13 +46,15 @@ data class EqProfile(val id: String, val name: String, val gains: List<Double>, 
 }
 
 /** What this phone last sent to the earbuds. The earbuds cannot report their EQ (docs/soundpeats/PROTOCOL.md section 4). */
-data class EqSetting(val profileId: String?, val gains: List<Double>, val preampDb: Int = 0)
+data class EqSetting(val profileId: String?, val gains: List<Double>, val preampDb: Int = 0, val parametric: ParametricPreset? = null)
 
 /**
  * How the Sound tab reaches one brand's earbuds. SoundPEATS earbuds cannot report their EQ,
  * so the phone remembers it and puts it back on each connect; Soundcore earbuds report theirs.
  */
 interface EqTarget {
+    val parametric: ParametricEqTarget? get() = null
+
     /** True when the earbuds report their EQ: the screen shows what they hold and nothing is put back on connect. */
     val reportsEq: Boolean
     val hasPreamp: Boolean
@@ -100,7 +103,7 @@ data class EqState(
      */
     val selected: EqProfile?
         get() {
-            if (!known) return null
+            if (!known || setting.parametric != null) return null
             profiles.firstOrNull { it.id == setting.profileId && (it.preset != null || it.gains == setting.gains) }?.let { return it }
             // Presets the earbuds apply by number have no curve here: there the same gains are the same EQ (issue #2: a Sony crashed here).
             if (!target.presetCurves) return profiles.firstOrNull { it.preset == null && it.gains == setting.gains }
@@ -111,7 +114,7 @@ data class EqState(
         }
 
     /** The profile the setting started from, edited or not. */
-    val basis: EqProfile? get() = profiles.firstOrNull { it.id == setting.profileId }
+    val basis: EqProfile? get() = if (setting.parametric != null) null else profiles.firstOrNull { it.id == setting.profileId }
 
     /** The preset on the earbuds, if one is. Presets cannot be edited band by band. */
     val preset: EqPreset? get() = basis?.preset
@@ -134,6 +137,9 @@ data class EqState(
 
 /** What the Sound tab can do. [Equalizer] does it; previews pass a stand-in. */
 interface EqActions {
+    /** Validate a native preset before changing state or scheduling any write. Storage belongs to the editor. */
+    fun applyParametric(preset: ParametricPreset, acceptQuantization: Boolean = false) {}
+
     fun select(profile: EqProfile)
     fun startNew()
     fun setGain(band: Int, db: Double)
@@ -180,7 +186,7 @@ class Equalizer(
     /** The profile the EQ of the earbuds at [address] is on: the open EQ's, else the one this phone last set (null if none). */
     fun profileOf(address: String): String? =
         if (this.address == address) _state.value?.selected?.id else try {
-            prefs.get(KEY_SETTING + address)?.let { Stored.objectOf(it).optString("profile").ifEmpty { null } }
+            prefs.get(KEY_SETTING + address)?.let { Stored.objectOf(it).takeIf { o -> "parametric" !in o }?.optString("profile")?.ifEmpty { null } }
         } catch (_: IllegalArgumentException) {
             null
         }
@@ -200,6 +206,7 @@ class Equalizer(
     fun open(address: String, model: Model?, layout: EqLayout? = null, target: EqTarget? = null) {
         if (model == null || layout == null || target == null) {
             keepRestore()
+            pending?.cancel()
             this.address = null
             _state.value = null
             return
@@ -209,7 +216,7 @@ class Equalizer(
         pending?.cancel()
         this.address = address
         val zeros = List(layout.bands.size) { 0.0 }
-        val saved = loadSetting(address, layout)
+        val saved = loadSetting(address, layout, target.parametric != null)
         _state.value = EqState(
             model,
             layout,
@@ -316,7 +323,7 @@ class Equalizer(
 
     override fun save(name: String) {
         val s = _state.value ?: return
-        if (s.preset != null) return
+        if (s.preset != null || s.setting.parametric != null) return
         val clean = name.trim().take(MAX_NAME)
         if (clean.isEmpty()) return
         val profile = EqProfile(EqProfile.USER + clean, clean, s.setting.gains)
@@ -354,6 +361,7 @@ class Equalizer(
 
     override fun exportJson(): String {
         val s = _state.value ?: return ""
+        if (s.setting.parametric != null) return ""
         val name = s.basis?.takeIf { !it.builtIn }?.name ?: "PairFree EQ"
         return Stored.printed(
             buildJsonObject {
@@ -391,7 +399,17 @@ class Equalizer(
         }
     }
 
-    private fun apply(setting: EqSetting) {
+    override fun applyParametric(preset: ParametricPreset, acceptQuantization: Boolean) {
+        val s = _state.value ?: return
+        val target = s.target.parametric ?: return
+        ParametricPresets.validate(preset)
+        target.frames(preset.eq, acceptQuantization) // All checks before changing state or scheduling a write.
+        apply(s.setting.copy(profileId = null, parametric = preset), native = true)
+    }
+
+    private fun apply(value: EqSetting, native: Boolean = false) {
+        // A deliberate graphic edit replaces every native slot; opening a screen never changes the device.
+        val setting = if (native) value else value.copy(parametric = null)
         val s = _state.value ?: return
         _state.value = s.copy(setting = setting, known = true)
         storeSetting()
@@ -406,7 +424,8 @@ class Equalizer(
     }
 
     private fun framesOf(s: EqState, setting: EqSetting): List<ByteArray> =
-        s.target.frames(s.layout, setting, s.profiles.firstOrNull { it.id == setting.profileId }?.preset)
+        setting.parametric?.let { s.target.parametric?.frames(it.eq, acceptQuantization = true).orEmpty() }
+            ?: s.target.frames(s.layout, setting, s.profiles.firstOrNull { it.id == setting.profileId }?.preset)
 
     // Storage: one JSON value per model for saved profiles, one per pair of earbuds for the setting.
 
@@ -426,12 +445,13 @@ class Equalizer(
         prefs.put(KEY_PROFILES + code, array.toString())
     }
 
-    private fun loadSetting(address: String, layout: EqLayout): EqSetting? = try {
+    private fun loadSetting(address: String, layout: EqLayout, allowParametric: Boolean = false): EqSetting? = try {
         prefs.get(KEY_SETTING + address)?.let { text ->
             val o = Stored.objectOf(text)
             val gains = o.array("gains").doubles()
-            if (gains.size != layout.bands.size) null
-            else EqSetting(o.optString("profile").ifEmpty { null }, gains, o.optInt("preamp", 0))
+            val parametric = o["parametric"]?.let(ParametricPresets::decode)
+            if (gains.size != layout.bands.size || parametric != null && !allowParametric) null
+            else EqSetting(o.optString("profile").ifEmpty { null }, gains, o.optInt("preamp", 0), parametric)
         }
     } catch (_: IllegalArgumentException) {
         null
@@ -445,6 +465,7 @@ class Equalizer(
             put("profile", setting.profileId ?: "")
             put("gains", JsonArray(setting.gains.map(Stored::number)))
             put("preamp", setting.preampDb)
+            setting.parametric?.let { put("parametric", ParametricPresets.encode(it)) }
         }
         prefs.put(KEY_SETTING + a, o.toString())
     }

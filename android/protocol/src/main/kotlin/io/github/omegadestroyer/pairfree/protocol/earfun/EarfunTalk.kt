@@ -13,8 +13,8 @@ import io.github.omegadestroyer.pairfree.protocol.SettingGroup
  * a read waiting for its answer (or 1 s), 50 ms between frames, as EarFun's app queues them. The Qualcomm models answer
  * in GAIA's frames, the others in EarFun's own; the session reads either.
  */
-public class EarfunTalk(model: EarfunModel) : SessionTalk<ByteArray>() {
-    public val session: EarfunSession = EarfunSession(model)
+public class EarfunTalk(model: EarfunModel, identifiedCode: String? = model.codes.singleOrNull()) : SessionTalk<ByteArray>() {
+    public val session: EarfunSession = EarfunSession(model, identifiedCode)
     override val state: EarbudState get() = session.state
     override val groups: List<SettingGroup> get() = session.groups
     override val pacing: Pacing = Pacing(replyMs = 1_000, gapMs = 50)

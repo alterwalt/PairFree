@@ -5,7 +5,8 @@ usage: python tools/gen_earfun_table.py          rewrite it, and every other dev
 
 One row per model in data/earfun/devices.json, by its Bluetooth name. The table says what EarFun's app offers
 each model that PairFree shows, and which models are on chips whose protocol PairFree does not cover yet. A model
-counts as tested once it has a report under data/earfun/reports.
+counts as tested once it has a device or hardware verification report. tested_codes limits that claim
+when several variants share a row.
 """
 import json
 from html import escape
@@ -60,6 +61,9 @@ def features(model):
         out.append("auto power-off")
     if model["eq"]:
         out.append(f"{len(model['eq']['hz'])}-band EQ with presets")
+    peq = json.loads((ROOT / "data" / "earfun" / "commands.json").read_text(encoding="utf-8"))["qualcomm"]["parametric_eq"]
+    if peq["model_code"] in model["codes"]:
+        out.append(f"native parametric EQ ({peq['model_code']} only; Android)")
     if model["touch"]:
         out.append("touch controls" + (" with call gestures" if model["touch"]["call_map"] else "") + (" (can be turned off)" if model["touch"]["disable"] else ""))
     if model["buttons"]:
@@ -77,7 +81,10 @@ def features(model):
 def status(model):
     if not model["covered"]:
         return f"Not yet ({escape(model['chip'])})"
-    return "Tested" if reports(model) else "Not tested"
+    if not reports(model):
+        return "Not tested"
+    codes = model.get("tested_codes")
+    return "Tested" + (f" ({escape(', '.join(codes))} only)" if codes else "")
 
 
 def rows(devices):

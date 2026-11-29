@@ -1805,6 +1805,12 @@ abstract class GenerateEarfunTables : DefaultTask() {
         out.appendLine("    public val REPLY_PREFIXES: Set<Int> = setOf(${(qcc["reply_prefixes"] as List<*>).joinToString(", ") { "0x$it" }})")
         out.appendLine("    public const val EQ_VENDOR: Int = 0x${qcc["eq_vendor"]}")
         out.appendLine("    public const val EQ_COMMAND: Int = 0x${qcc["eq_command"]}")
+        @Suppress("UNCHECKED_CAST")
+        val peq = qcc.getValue("parametric_eq") as Map<String, Any?>
+        out.appendLine("    public const val PEQ_MODEL_CODE: String = ${str(peq["model_code"])}")
+        for ((key, value) in peq.filterValues { it is Number }) {
+            out.appendLine("    public const val PEQ_${key.uppercase()}: Double = ${(value as Number).toDouble()}")
+        }
         val seen = mutableSetOf<String>()
         for (c in qccList) {
             val name = c.getValue("name") as String

@@ -1,8 +1,11 @@
 # EarFun
 
 PairFree is growing into one app for earbuds of several brands, with the same screens for each.
-EarFun support is new and has not been tried with PairFree on any earbuds yet: nobody on the project
-owns a pair, so every model relies on reports from people who do.
+The Air Pro 4+ (TW700), firmware 1.3.7, has been tried with PairFree Dev on a Pixel 9a
+running GrapheneOS. Graphic EQ and native parametric EQ worked in listening tests;
+the applied EQ persisted through reconnecting, power cycling and switching to a Linux host.
+See the [hardware verification report](../earfun/HARDWARE_VERIFICATION_TW700.md) for the
+tested scope. Other models and the TW700AI variant remain unverified.
 
 PairFree lists EarFun earbuds and headphones among your paired devices by their Bluetooth name, and talks
 to them over the same Bluetooth connection EarFun's app uses. Close EarFun's app first: only one app can
@@ -15,6 +18,13 @@ What it shows, where the model has it:
 - **Sound:** the equalizer: EarFun's preset curves and a curve of your own, 10 bands from -6 to 6 dB (6 bands
   from -10 to 10 dB on the Air S, ATVEL Tune S5 ProX and Free 2S); spatial audio. The earbuds cannot report
   their EQ, so PairFree shows the one this phone last set.
+- **TW700 native parametric EQ (Android, next release):** import local AutoEQ, Squiglink or
+  Equalizer APO TXT presets and edit up to ten independent peaking, low-shelf or high-shelf
+  filters with frequency, gain, Q and preamp. Sliders, exact numerical fields and a response
+  preview share the existing theme. Saving stays local; applying requires an explicit action
+  and review of any device-precision adjustments. Duplicate frequencies are valid. Shelf
+  encoding is tested against the reference, but shelf acoustics are not yet verified.
+  [Format, limits and remaining uncertainties](../earfun/PARAMETRIC_EQ.md).
 - **Controls:** what one, two and three taps and press and hold do on each earbud, the call gestures on the Air
   Pro 4+, 5 and Clip 2, turning the touch controls off, and on headphones what each button does.
 - **Device:** two devices at once, game mode, which microphone takes calls, the voice prompt volume and language,
@@ -30,8 +40,9 @@ models on chips whose own protocol PairFree does not cover yet (marked in the ta
 later.
 
 EarFun support is written from EarFun's own app (EarFun Audio 20.1.61), read for its messages; none of its
-code is in PairFree. Gadgetbridge's EarFun support was a check. `docs/earfun/PROTOCOL.md` describes the
-protocol.
+code is in PairFree. Gadgetbridge's EarFun support was a check. The native TW700 serializer
+was independently implemented from [ledoge's reference](https://github.com/ledoge/peq_for_earfun_air_pro_4_plus).
+[The protocol documentation](../earfun/PROTOCOL.md) describes both EQ formats.
 
 ## Help wanted
 
@@ -62,7 +73,7 @@ address or name. Say which settings worked and which did nothing.
 <tr><td>EarFun Air Pro 2</td><td><code>TW300</code></td><td>Earbuds</td><td>—</td><td>—</td><td>Not yet (WUQI)</td></tr>
 <tr><td>EarFun Air Pro 3</td><td><code>TW500</code>, <code>TW500_3072</code></td><td>Earbuds</td><td>ANC (standard, wind), ambient</td><td>game mode, two devices, microphone, voice prompt volume, find the earbuds, 10-band EQ with presets, touch controls (can be turned off), sound quality (aptX, aptX Adaptive), restart</td><td>Not tested</td></tr>
 <tr><td>EarFun Air Pro 4</td><td><code>TW600</code></td><td>Earbuds</td><td>ANC (standard, balanced, adaptive, adapts to your ears, wind), ambient (full)</td><td>game mode, two devices, microphone, voice prompt volume, find the earbuds, auto power-off, 10-band EQ with presets, touch controls (can be turned off), sound quality (LDAC, aptX, aptX Adaptive, aptX Lossless), restart</td><td>Not tested</td></tr>
-<tr><td>EarFun Air Pro 4+</td><td><code>TW700</code>, <code>TW700AI</code></td><td>Earbuds</td><td>ANC (adapts to your ears, adaptive, levels 1 to 4, wind), ambient (full)</td><td>game mode, two devices, pause and answer in the ear, microphone, voice prompt volume, volume limit, find the earbuds, auto power-off, 10-band EQ with presets, touch controls with call gestures (can be turned off), sound quality (LDAC, aptX, aptX Adaptive, aptX Lossless), restart and power off</td><td>Not tested</td></tr>
+<tr><td><a href="../../docs/earfun/HARDWARE_VERIFICATION_TW700.md">EarFun Air Pro 4+</a></td><td><code>TW700</code>, <code>TW700AI</code></td><td>Earbuds</td><td>ANC (adapts to your ears, adaptive, levels 1 to 4, wind), ambient (full)</td><td>game mode, two devices, pause and answer in the ear, microphone, voice prompt volume, volume limit, find the earbuds, auto power-off, 10-band EQ with presets, native parametric EQ (TW700 only; Android), touch controls with call gestures (can be turned off), sound quality (LDAC, aptX, aptX Adaptive, aptX Lossless), restart and power off</td><td>Tested (TW700 only)</td></tr>
 <tr><td>EarFun Air Pro 4i</td><td><code>TW230</code></td><td>Earbuds</td><td>ANC (standard, balanced, adaptive, wind), ambient (natural)</td><td>game mode, two devices, voice prompt volume, volume limit, find the earbuds, auto power-off, 10-band EQ with presets, touch controls (can be turned off), sound quality (LDAC), power off</td><td>Not tested</td></tr>
 <tr><td>EarFun Air Pro 5</td><td><code>TW800</code></td><td>Earbuds</td><td>ANC (adapts to your ears, adaptive, levels 1 to 4, wind), ambient (full)</td><td>game mode, two devices, pause and answer in the ear, microphone, voice prompt volume, volume limit, find the earbuds, auto power-off, 10-band EQ with presets, touch controls with call gestures (can be turned off), sound quality (LDAC, aptX, aptX Adaptive, aptX Lossless), restart and power off</td><td>Not tested</td></tr>
 <tr><td>EarFun Air Pro SV</td><td><code>TW306</code></td><td>Earbuds</td><td>—</td><td>—</td><td>Not yet (Airoha (its own commands))</td></tr>

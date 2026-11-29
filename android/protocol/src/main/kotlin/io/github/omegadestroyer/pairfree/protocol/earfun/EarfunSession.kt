@@ -24,7 +24,15 @@ import kotlin.math.roundToInt
  * Frames go out and come in as bytes ([start], [feed]); a change shows at once, and [takeReadBacks] gives the
  * reads that confirm it, which the connection sends a little later.
  */
-public class EarfunSession(public val model: EarfunModel) {
+public class EarfunSession(public val model: EarfunModel, private val identifiedCode: String? = model.codes.singleOrNull()) {
+    public val supportsParametricEq: Boolean
+        get() = model.qualcomm && identifiedCode == EarfunQcc.PEQ_MODEL_CODE && identifiedCode in model.codes
+
+    public fun parametricEqFrames(eq: io.github.omegadestroyer.pairfree.protocol.ParametricEq, acceptQuantization: Boolean = false): List<ByteArray> {
+        require(supportsParametricEq) { "Native parametric EQ is supported only on TW700" }
+        return EarfunPeq.frames(eq, acceptQuantization)
+    }
+
     public var state: EarbudState = EarbudState()
         private set
 

@@ -5,6 +5,7 @@ import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothSocket
 import android.os.SystemClock
 import androidx.annotation.RequiresPermission
+import io.github.omegadestroyer.pairfree.BuildConfig
 import io.github.omegadestroyer.pairfree.protocol.FrameParser
 import io.github.omegadestroyer.pairfree.protocol.Wire
 import io.github.omegadestroyer.pairfree.protocol.bose.BoseFunction
@@ -46,6 +47,7 @@ class SppLink @RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT) constru
     override val traffic: String get() = "$sentBytes bytes sent, $receivedBytes received"
     private val writeLock = Mutex()
     private var lastWrite = 0L
+    private val trace = if (BuildConfig.DEBUG && log != null) SppTrace(log, SystemClock::elapsedRealtimeNanos) else null
 
     /** Blocks until the channel is open. Only one app can hold it; PeatsAudio must be closed. */
     @RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
@@ -170,9 +172,16 @@ class SppLink @RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT) constru
         val wait = lastWrite + WRITE_GAP_MS - SystemClock.elapsedRealtime()
         if (wait > 0) delay(wait)
         withContext(Dispatchers.IO) {
-            socket.outputStream.write(frame)
-            socket.outputStream.flush()
-            sentBytes += frame.size
+            val id = trace?.begin(frame)
+            try {
+                socket.outputStream.write(frame)
+                socket.outputStream.flush()
+                sentBytes += frame.size
+                id?.let { trace?.success(it) }
+            } catch (e: Exception) {
+                id?.let { trace?.failure(it, e) }
+                throw e
+            }
         }
         lastWrite = SystemClock.elapsedRealtime()
         log?.let { log ->
@@ -190,7 +199,9 @@ class SppLink @RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT) constru
             val n = input.read(buffer)
             if (n < 0) throw IOException("channel closed")
             receivedBytes += n
-            emit(buffer.copyOf(n))
+            val bytes = buffer.copyOf(n)
+            trace?.receive(bytes)
+            emit(bytes)
         }
     }.flowOn(Dispatchers.IO)
 

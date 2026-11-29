@@ -16,9 +16,16 @@ jadx-out/
 # Bluetooth captures can contain device addresses and other traffic
 *.btsnoop
 *.cfa
-btsnoop_hci.log*
+*btsnoop_hci.log*
 *.pcap
 *.pcapng
+bugreport*.zip
+bugreport*.txt
+capture.zip
+diagnostic-capture.zip
+pairfree-hardware-test/
+logcat*.txt
+logcat*.log
 
 # Raw replies from SoundPEATS' server (tools/fetch_server_data.py). Vendor data: review before committing any of it.
 server_dump/

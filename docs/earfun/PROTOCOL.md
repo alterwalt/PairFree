@@ -195,6 +195,53 @@ index | master gain (2) | frequency x3 (2) | gain x60 (2) | Q x4096 (2)
 Gadgetbridge writes the master gain as `FF 98` (-1.7 dB) and a slider step as 0.6 dB on both band counts;
 EarFun's app writes `FE 98` and the steps above. PairFree follows EarFun's app (`docs/UPSTREAM.md`).
 
+### Native parametric EQ (TW700 only)
+
+The Air Pro 4+ additionally has a separate native PEQ editor and local TXT import. The
+[ledoge reference serializer](https://github.com/ledoge/peq_for_earfun_air_pro_4_plus/blob/master/peq.html)
+shows that the byte following Q is a filter type on TW700: `0D` peaking, `0A` low shelf,
+`0B` high shelf. Thus the graphic writer's existing `0D` produces peaking filters;
+it is not just a terminator on this device. No interpretation is changed for other models.
+
+`EarfunPeq` sends ten 18-byte frames using the existing `Frame.build`, GAIA vendor
+`001D`, command `0E01`, and `EarfunTalk` queue (50 ms pacing). Master gain is the
+preset's explicit preamp, repeated in each slot. Unlike the graphic writer, it
+preserves independently supplied frequency, gain, Q and type. Unused or disabled
+slots receive a 100 Hz, 0 dB, Q 1 peaking filter. Invalid parameters fail before any
+write. Values requiring wire quantization must be reviewed and accepted on screen;
+the saved originals remain intact.
+
+See [PARAMETRIC_EQ.md](PARAMETRIC_EQ.md) for supported TXT syntax, limits, local
+storage, reference vectors and remaining hardware uncertainties. The original TW700
+Bluetooth name enables the capability; the shared TW700AI table row does not.
+
+On TW700 firmware 1.3.7, the [hardware test](HARDWARE_VERIFICATION_TW700.md) confirmed
+the expected native bytes in independent HCI captures and an audible, reversible
+1 kHz cut. The ten-filter Squiglink import retained both 1200 Hz filters and produced
+the expected sound. The owner confirmed persistence after disconnect/reconnect, power
+cycle and switching to a Linux host, without reapplying before each listening check.
+Graphic EQ and switching back to Stock also worked.
+
+Application tracing recorded 160 EQ writes in 16 complete A1–AA groups, all with
+successful local write/flush returns. HCI independently confirmed 70 unique writes
+and 70 responses covering flat, cut, Stock and Squiglink; earlier writes rotated out
+before collection. Unused diagnostic slots matched neutral padding byte for byte.
+Both working native and graphic EQ writes returned
+`FF 04 00 01 00 1D 0F 81 01`. This is the GAIA v3 error-command form for `0E01`, but
+the meaning of payload `01` on this firmware is unexplained. **It is not a successful
+DSP acknowledgement.** The reply alone also does not establish that no EQ was applied:
+the owner heard the diagnostic cut and its reversal. The session neither waits for an
+EQ acknowledgement nor reads DSP coefficients back.
+
+Observed application-level intervals from one socket flush returning to the next write
+attempt were **51.790–67.511 ms**, respecting the existing 50 ms queue gap. HCI TX spacing
+ranged from **2.876 to 136.257 ms**, sometimes clustering packets despite the app pacing.
+This is consistent with buffering/scheduling below the app, but its cause is unproven;
+HCI timestamps do not guarantee a 50 ms link-level interval or describe over-the-air
+timing. No calibrated response, shelf acoustics or absolute preamp/Q measurement was
+made. Successful serialization, socket writes, correlated replies and listening results
+are distinct evidence levels; the report records each separately.
+
 ## 7. What the screens show
 
 - **Home:** the battery, noise control (off, noise cancelling, ambient) where the model has it, the kind of

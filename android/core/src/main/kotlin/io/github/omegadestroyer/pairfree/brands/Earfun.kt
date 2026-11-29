@@ -4,6 +4,8 @@ import io.github.omegadestroyer.pairfree.bluetooth.Brand
 import io.github.omegadestroyer.pairfree.bluetooth.ControlLink
 import io.github.omegadestroyer.pairfree.bluetooth.Paired
 import io.github.omegadestroyer.pairfree.eq.BandEqTarget
+import io.github.omegadestroyer.pairfree.eq.EarfunParametricTarget
+import io.github.omegadestroyer.pairfree.protocol.earfun.EarfunPeq
 import io.github.omegadestroyer.pairfree.eq.EarfunBandEq
 import io.github.omegadestroyer.pairfree.eq.EqSource
 import io.github.omegadestroyer.pairfree.eq.EqTarget
@@ -48,7 +50,7 @@ class EarfunDriver(host: DriverHost, private val device: Paired) : TalkDriver<By
     val session: EarfunSession? get() = talk?.session
 
     override fun talk(opened: ControlLink): EarfunTalk? =
-        (EarfunModels.fromName(device.model ?: device.name) ?: EarfunModels.fromName(device.name))?.let(::EarfunTalk)
+        (EarfunModels.fromName(device.model ?: device.name) ?: EarfunModels.fromName(device.name))?.let { EarfunTalk(it, EarfunPeq.identifiedCode(device.name)) }
 
     /** EarFun's EQ target hands over its session's frames as bytes; they go through the talk's queue. */
     override fun sendEq(frames: List<ByteArray>) {
@@ -61,7 +63,7 @@ class EarfunDriver(host: DriverHost, private val device: Paired) : TalkDriver<By
     override fun eqSource(device: Paired, model: Model?): EqSource? {
         val session = session ?: return null
         val spec = session.model.eq ?: return null
-        val target = BandEqTarget(EarfunBandEq(session, spec))
+        val target = BandEqTarget(EarfunBandEq(session, spec), if (session.supportsParametricEq) EarfunParametricTarget(session) else null)
         return EqSource(session, target.layout, target)
     }
 

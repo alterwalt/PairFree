@@ -57,6 +57,12 @@ Each model shows only what it has:
 Home shows the battery and the quick switches; Sound is the equalizer. Controls (touch controls) and Device (the earbuds' own settings, the tests and the
 report) are the other two tabs. Screenshots with a SOUNDPEATS H3, using replies recorded from real earbuds.
 
+From the next release, **EarFun Air Pro 4+ (TW700) native parametric EQ** supports local
+AutoEQ, Squiglink and Equalizer APO TXT imports, up to ten independent filters and preamp,
+with sliders, precise numerical entry and a response preview. Presets stay on the phone until
+explicitly applied; the existing graphic EQ remains available. Peaking EQ and persistence were
+verified on firmware 1.3.7. [Supported formats and limitations](docs/earfun/PARAMETRIC_EQ.md).
+
 Outside the app, a **home screen widget** and a **status notification** switch noise control and equalizer profiles without opening it:
 
 <p>
@@ -110,14 +116,14 @@ comes from the brands' own apps, other open-source projects and the reports of p
 | [Google Pixel Buds](docs/devices/pixel.md) | 5 | Pixel Buds Pro |
 | [QCY](docs/devices/qcy.md) | 194 | QCY H3 Pro, QCY MeloBuds Pro, QCY T13 ANC2 |
 | [1MORE](docs/devices/1more.md) | 48 | — |
-| [EarFun](docs/devices/earfun.md) | 26 | — |
+| [EarFun](docs/devices/earfun.md) | 26 | EarFun Air Pro 4+ |
 | [Cambridge Audio](docs/devices/cambridge.md) | 8 | — |
 | [OnePlus and OPPO](docs/devices/oneplus.md) | 53 | OPPO Enco Buds2 Pro, OnePlus Buds 4 |
 | [Sennheiser](docs/devices/sennheiser.md) | 28 | Momentum 5 Wireless |
 | [Jabra](docs/devices/jabra.md) | 34 | Jabra Elite Active 75t |
 | [Skullcandy](docs/devices/skullcandy.md) | 56 | — |
 | [Huawei and Honor](docs/devices/huawei.md) | 52 | — |
-| **Total: 18 brands** | **898** | **27 tried** |
+| **Total: 18 brands** | **898** | **28 tried** |
 <!-- devices-summary:end -->
 
 ## Coming next
@@ -189,6 +195,9 @@ Each brand also has a page on the [web site](https://omega-destroyer.github.io/P
 
 ## Credits
 
+- [peq_for_earfun_air_pro_4_plus](https://github.com/ledoge/peq_for_earfun_air_pro_4_plus) by ledoge:
+  the TW700 native parametric EQ wire format and reference serializer used to verify PairFree's
+  independent implementation and packet fixtures.
 - [LibreBuds](https://github.com/librebuds/librebuds), [HuaweiPods](https://github.com/Nshpiter/HuaweiPods) (both GPL-3.0-or-later) and
   [OpenFreebuds](https://github.com/melianmiko/OpenFreebuds) by MelianMiko (GPL-3.0; facts only): the settings of the newer Huawei earbuds.
 - [OpenSCQ30](https://github.com/Oppzippy/OpenSCQ30) by Kyle Scheuing (GPL-3.0-or-later): the

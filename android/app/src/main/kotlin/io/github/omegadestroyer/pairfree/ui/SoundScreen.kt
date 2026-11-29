@@ -96,6 +96,11 @@ internal fun SoundScreen(
         }
         return
     }
+    var native by rememberSaveable { mutableStateOf(eq.setting.parametric != null) }
+    if (eq.target.parametric != null && native) {
+        ParametricEqScreen(eq, actions, onGraphic = { native = false })
+        return
+    }
     var band by rememberSaveable { mutableIntStateOf(0) }
     var saving by remember { mutableStateOf(false) }
     var deleting by remember { mutableStateOf<EqProfile?>(null) }
@@ -128,6 +133,10 @@ internal fun SoundScreen(
     TabContent {
         Text(stringResource(R.string.tab_sound), style = Look.type.title)
 
+        if (eq.target.parametric != null) {
+            AppButton(stringResource(R.string.peq_title), { native = true }, Modifier.fillMaxWidth())
+            if (eq.setting.parametric != null) Text(stringResource(R.string.peq_graphic_hint), style = Look.type.small)
+        }
         // Profiles: Stock, presets, saved, and New. The row opens at the one on the earbuds.
         val chips = rememberLazyListState()
         LaunchedEffect(Unit) {
@@ -141,8 +150,8 @@ internal fun SoundScreen(
             if (eq.target.hasCustom) item { Chip(stringResource(R.string.eq_new), selected = false) { actions.startNew() } }
         }
         Label(stringResource(R.string.eq_on_earbuds, currentProfileName(eq)))
-        if (onHearingTest != null) AppButton(stringResource(R.string.hearing_test), onHearingTest, Modifier.fillMaxWidth())
-        if (onFinder != null) AppButton(stringResource(R.string.finder_open), onFinder, Modifier.fillMaxWidth())
+        if (onHearingTest != null && eq.setting.parametric == null) AppButton(stringResource(R.string.hearing_test), onHearingTest, Modifier.fillMaxWidth())
+        if (onFinder != null && eq.setting.parametric == null) AppButton(stringResource(R.string.finder_open), onFinder, Modifier.fillMaxWidth())
         if (!eq.known) {
             val hint = if (eq.target.reportsEq) R.string.eq_reading else R.string.eq_unknown_hint
             Text(stringResource(hint), style = Look.type.small, color = Look.colors.secondaryText)
@@ -152,8 +161,8 @@ internal fun SoundScreen(
             if (onRecord != null) AppButton(stringResource(R.string.capture_open), onRecord, Modifier.fillMaxWidth())
         }
 
-        val editable = eq.preset == null && eq.target.hasCustom
-        if (editable || eq.target.presetCurves) {
+        val editable = eq.setting.parametric == null && eq.preset == null && eq.target.hasCustom
+        if (eq.setting.parametric == null && (editable || eq.target.presetCurves)) {
             // The curve and the band buttons run from low to high pitch going right in every language.
             Panel {
                 Physical {
@@ -193,7 +202,7 @@ internal fun SoundScreen(
                     }
                 }
             }
-        } else {
+        } else if (eq.setting.parametric == null) {
             val fixed = when {
                 !eq.target.presetCurves -> R.string.eq_preset_applied_by_earbuds
                 eq.target.hasStock -> R.string.eq_preset_fixed
@@ -269,7 +278,7 @@ internal fun profileName(profile: EqProfile): String = when {
 @Composable
 internal fun currentProfileName(eq: EqState): String =
     if (!eq.known) stringResource(R.string.eq_unknown)
-    else eq.selected?.let { profileName(it) }
+    else eq.setting.parametric?.name ?: eq.selected?.let { profileName(it) }
         ?: eq.basis?.let { stringResource(R.string.eq_edited, profileName(it)) }
         ?: stringResource(R.string.eq_new_unsaved)
 
@@ -482,7 +491,7 @@ internal fun SoundCard(eq: EqState, onOpen: () -> Unit) {
         Label(stringResource(R.string.sound_profile))
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(currentProfileName(eq), Modifier.weight(1f), style = Look.type.heading)
-            MiniCurve(eq, Modifier.width(96.dp).height(28.dp))
+            if (eq.setting.parametric == null) MiniCurve(eq, Modifier.width(96.dp).height(28.dp))
             Chevron()
         }
     }
