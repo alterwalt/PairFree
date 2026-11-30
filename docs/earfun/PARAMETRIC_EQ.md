@@ -39,6 +39,10 @@ Filter 3: OFF HSC Fc 8000 Hz Gain -1.75 dB Q 1.2
   shows the resolved Q, and the import notice explains the default.
 - `OFF` filters retain all parameters and occupy one slot, but send a neutral
   peaking filter. Unused slots are also neutral, preventing leftover active filters.
+- Squiglink's empty export marker `OFF PK Fc 0 Hz Gain 0.0 dB Q 0.000`
+  (also `PEQ`) is omitted before validation. Other disabled filters remain intact;
+  no enabled or other invalid filter is omitted. See the
+  [issue #1 verification](ISSUE_1_IMPORT.md).
 - Filter numbers are optional labels, as in APO; source order determines slot order.
   More than ten filters, including disabled filters, is an error.
 - Missing preamp means 0 dB. Multiple preamp directives are rejected rather than

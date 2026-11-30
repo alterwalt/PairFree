@@ -26,6 +26,7 @@ public data class ParametricPreset(val name: String, val eq: ParametricEq)
 public object ParametricTxt {
     public const val MAX_CHARS: Int = 65_536
     private const val NUMBER = "[+-]?(?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+)(?:[eE][+-]?[0-9]+)?"
+    private val zero = Regex("[+-]?(?:0+(?:\\.0*)?|\\.0+)(?:[eE][+-]?[0-9]+)?")
     private val preamp = Regex("Preamp:\\s*($NUMBER)\\s*dB", RegexOption.IGNORE_CASE)
     private val filter = Regex(
         "Filter(?:\\s+([0-9]+))?:\\s*(ON|OFF)\\s+(PK|PEQ|LS|LSC|HS|HSC)\\s+Fc\\s+($NUMBER)\\s*Hz\\s+Gain\\s+($NUMBER)\\s*dB(?:\\s+Q\\s+($NUMBER))?",
@@ -48,6 +49,11 @@ public object ParametricTxt {
             }
             val match = filter.matchEntire(line) ?: fail("unsupported or malformed parametric TXT instruction")
             val v = match.groupValues
+            // Squiglink fills unused export slots with OFF PK, Fc 0, Gain 0, Q 0.
+            // This exact empty marker is not an editable filter. Keep all other OFF entries.
+            // Check literal zeros so underflowing nonzero values still reach normal validation.
+            if (v[2].equals("OFF", true) && v[3].uppercase() in listOf("PK", "PEQ") &&
+                listOf(v[4], v[5], v[6]).all(zero::matches)) return@forEachIndexed
             // APO treats the optional number as a label, not a device slot. Source order is preserved.
             if (filters.size == 10) fail("at most 10 filters are supported")
             val type = when (v[3].uppercase()) {

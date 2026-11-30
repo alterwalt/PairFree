@@ -13,3 +13,4 @@ android/app/src/main/assets/** -text
 
 # The import regression must retain the supplied CRLF bytes on every checkout.
 data/earfun/presets/squiglink-regression.txt -text whitespace=cr-at-eol
+data/earfun/presets/squiglink-6khz-regression.txt -text whitespace=cr-at-eol
