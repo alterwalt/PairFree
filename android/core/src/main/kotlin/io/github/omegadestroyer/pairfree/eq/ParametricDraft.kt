@@ -13,6 +13,10 @@ data class ParametricFilterDraft(
 }
 data class ParametricDraft(val name: String, val preamp: String = "0", val filters: List<ParametricFilterDraft> = listOf(ParametricFilterDraft())) {
     fun preset() = ParametricPreset(name, ParametricEq(DecimalInput.number(preamp), filters.map { it.filter() })).also(ParametricPresets::validate)
+    fun toggle(index: Int): ParametricDraft {
+        require(index in filters.indices)
+        return copy(filters = filters.mapIndexed { i, filter -> if (i == index) filter.copy(enabled = !filter.enabled) else filter })
+    }
     fun add(): ParametricDraft {
         require(filters.size < 10) { "At most ten filters" }
         val previous = DecimalInput.value(filters.lastOrNull()?.hz.orEmpty()) ?: 31.5

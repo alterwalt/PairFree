@@ -265,6 +265,33 @@ not show. The earbuds forget a custom curve when they turn off and report only t
 so the app keeps the last one it set and sends it again once per connection, as GalaxyBudsClient
 does.
 
+### TW700 parametric equalizer
+
+The Sound title stays the same in both EQ modes. On TW700, a compact GEQ/PEQ
+segmented control sits on its right; switching views never writes EQ. PEQ opens a
+preset library with a fixed response graph, last-applied indicator and New/Import/
+Export buttons. Only the vertical preset list scrolls. Tapping a preset applies it
+immediately using the existing serializer's device precision; original values stay
+exact locally. Long-press opens Edit, Rename, Device precision and Delete, in that
+order. Precision details are optional information, not an application gate.
+The applied preset keeps its accent outline, fill and accessibility selection when
+another preset's long-press menu is opened or dismissed. A local preview or menu
+target must not take that applied highlight.
+
+New and Edit open a dedicated editor with existing sliders and numerical fields.
+Its ten filter selectors wrap into two fixed rows. Enabled selectors use accent
+color, disabled selectors gray; selection fills the respective color. Long-press
+changes enabled state. Add, Remove and an EQ-wide Preamp popup share the first
+scrolling row. The selected filter type uses an accent-filled segment. Save and
+Cancel scroll with the controls at the bottom; there is no Save and apply action.
+Save opens a naming dialog, blank for new presets and prefilled when editing.
+Cancel confirms before discarding changes.
+
+Import and Save are local, Export uses APO TXT, Rename preserves all values, and
+confirmed Delete never changes the earbuds' EQ. Both modes share “Last applied by
+this device,” with explanatory information behind its info button and no readback
+claim. All controls use the existing theme components.
+
 ### Controls
 
 - Left and Right switch, with a drawing of the pair and the chosen side highlighted.

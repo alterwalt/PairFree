@@ -1,10 +1,37 @@
 # TW700 native parametric EQ
 
-On an EarFun Air Pro 4+ (TW700), open Sound → Parametric EQ. Import a local TXT
-preset from AutoEQ, Squiglink or Equalizer APO, or edit up to ten filters. Import
-and Save profile only save locally. Save and apply validates the entire preset,
-shows any wire-resolution adjustments, and queues all ten slots after acceptance.
-A saved preset chip loads an editable draft; applying remains an explicit action.
+On an EarFun Air Pro 4+ (TW700), open Sound → PEQ. The preset library is the first
+screen. Its header, response preview, last-applied indicator and actions stay fixed;
+only the preset list scrolls. GEQ/PEQ changes the view without applying anything.
+Tapping a saved preset applies it in one step. The graph can show a locally selected
+or imported preset; “Last applied by this device” separately records what this
+installation last queued, not a readback from the earbuds. Its info button explains
+local actions, device precision and the limits of that status.
+The applied preset's accent outline, fill and accessibility selection remain on
+that preset when another preset is long-pressed. The menu target and graph preview
+do not change which preset is marked as applied.
+
+Import adds a local AutoEQ, Squiglink or Equalizer APO TXT preset without applying it.
+Export writes compatible APO TXT with original numerical values and OFF filters.
+Long-press a preset for Edit, Rename, Device precision, and Delete (last). Device
+precision is optional, read-only information. Rename changes only the name; Delete
+asks for confirmation without changing the earbuds' EQ. A name collision cannot
+overwrite another saved preset.
+
+New and Edit open a separate editor. All ten filter selectors stay visible in two
+rows while the rest of the editor scrolls, including Save and Cancel at the bottom.
+Long-press a selector to enable or disable that filter. Enabled filters use the
+accent color; disabled filters are gray, with a filled highlight for the selected
+filter in either state. Add, Remove and the EQ-wide preamp value share the first
+scrolling row as equal-width buttons at normal height. The value button opens a
+popup titled Preamp with a slider, precise numerical field and sign control.
+
+Save always opens a naming dialog: blank for New, prefilled for Edit. It validates
+and stores the draft locally without applying it. Cancel or switching to GEQ asks
+before discarding changed drafts. Leaving Sound or temporarily losing the control
+connection keeps the editor draft for return, including unfinished numerical text.
+Applying accepts the existing serializer's nearest supported wire values without
+a confirmation prompt. Stored and exported original values are never rewritten.
 
 Each filter has its own type, frequency, gain, Q and enabled state. The preamp is
 independent of filter gain. Original values are stored as doubles, including values
@@ -16,6 +43,58 @@ profile or New replaces all ten slots and restores the graphic writer's existing
 preamp behavior. Opening either editor does not send an EQ. Home shows the native
 preset's name without drawing the unrelated graphic curve. The graphic hearing
 finder and hearing-test entry points are hidden while native EQ is active.
+
+## Preset navigation verification (2026-11-29–30)
+
+The UI branch is based on `feature/earfun-parametric-eq` at `08bd55db`. This UI change
+does not alter the Bluetooth transport, command queue, TXT parser or hardware
+serializer. The separate import fix is recorded below.
+
+- Complete checks on November 30: 181 Python tests, 961 protocol tests and 44 app
+  tests passed; `./gradlew test :app:assembleDev :app:processReleaseMainManifest`
+  succeeded. These totals include the separate import regressions. The merged
+  release manifest has no INTERNET permission. No permissions or dependencies
+  were added.
+- New tests cover lossless APO export, rename and collision handling, persistent
+  one-tap application without prior approval, blank/new and prefilled/edit naming,
+  filter toggling with duplicate frequencies and unfinished values, draft restoration,
+  and local operations preserving last-applied state without scheduling writes.
+- On the Pixel 9a, an isolated review host with in-memory presets and no Bluetooth
+  transport exercised Studio, Studio Light, Material You and Sketchbook. Library
+  layouts were checked at 390 × 780 and 320 × 480 dp; additional checks covered
+  640 × 360 dp, 1.3× text, an empty library and the ten-filter editor. Accessibility
+  bounds confirmed that scrolling the list leaves the header, graph,
+  applied-state indicator, action buttons and bottom navigation stationary.
+- Simulated application checks covered GEQ/PEQ switching without writes, Save versus
+  applying, optional precision information, naming, discard confirmation and deleting
+  the applied preset without changing its snapshot. Editor checks cover fixed filter
+  selectors, scrolling Save/Cancel, long-press enable/disable and the preamp popup.
+- Picker checks during this redesign imported the ten-filter CRLF Squiglink
+  regression file and returned to the PEQ library without applying it.
+  Export preserved every original numerical value. A malformed TXT displayed its
+  line-specific error. An unfinished signed entry produced immediate validation
+  feedback and survived confirmed background process death with all ten filters.
+  Rename, discard and deletion of the temporary preset also passed. The original
+  PEQ library, graphic profiles and last-applied settings matched the before/after
+  preference snapshots. No EQ write attempts or app runtime exceptions were observed
+  in application tracing during these real-app checks.
+- After the control refinements, the final installed APK restored both an entered
+  naming-dialog value and an unfinished `-.` preamp-popup value across separately
+  confirmed background process deaths. Cancelling both preserved the original PEQ
+  library, graphic profiles and last-applied settings. Live tracing recorded no EQ
+  writes or runtime exceptions during those checks.
+- The applied-preset highlighting correction was built, installed and checked on
+  the Pixel on November 30. Long-pressing each of two non-applied presets opened
+  the correct menu; after dismissal the applied 6 kHz preset retained its accent
+  outline and accessibility selection. Saved PEQ presets, graphic profiles and
+  the last-applied EQ remained unchanged.
+
+The review host and raw evidence stay outside the repository; the installed dev APK
+contains no review activity. These checks verify navigation and local state, not a
+new acoustic or DSP measurement. Applying EQ on hardware remains under the owner's
+control. The nine-filter 6 kHz import investigation and fix remain separate in
+commit `2cf732e8`; see [issue #1 verification](ISSUE_1_IMPORT.md). Its parser change
+and fixture are not part of the UI commit.
 
 ## TXT subset
 
@@ -36,7 +115,7 @@ Filter 3: OFF HSC Fc 8000 Hz Gain -1.75 dB Q 1.2
   When Q is omitted, resolve Equalizer APO's default slope S = 0.9 to
   `Q = 1 / sqrt((A + 1/A) * (1/S - 1) + 2)`, where `A = 10^(gain/40)`.
   This also matches the reference importer's handling of bare LS/HS. The editor
-  shows the resolved Q, and the import notice explains the default.
+  shows the resolved Q, and EQ information explains the default.
 - `OFF` filters retain all parameters and occupy one slot, but send a neutral
   peaking filter. Unused slots are also neutral, preventing leftover active filters.
 - Squiglink's empty export marker `OFF PK Fc 0 Hz Gain 0.0 dB Q 0.000`
@@ -73,9 +152,10 @@ exhaustive measurement of the firmware's limits:
 NaN, infinity and all out-of-range values are errors, even for disabled filters.
 The supported subset fits every wire integer without overflow. The native encoder
 rounds to nearest (ties toward positive infinity, matching JavaScript Math.round)
-only after explicit acceptance of displayed changes. Frequencies remain independent;
-rounding to 1/3 Hz is unrelated to graphic band frequencies. Gain and Q adjustments
-are shown too. The raw original parameters are never rewritten to quantized values.
+when the caller accepts device precision. The UI supplies that acceptance on an
+explicit preset tap; optional Device precision information lists the adjustments.
+Frequencies remain independent: rounding to 1/3 Hz is unrelated to graphic bands.
+The raw original parameters are never rewritten to quantized values.
 
 ```text
 FF 04 00 0A 00 1D 0E 01
@@ -107,7 +187,8 @@ to the existing EarFun driver, not a newly discovered firmware model identifier.
 
 The preset library uses a separate versioned `peq_presets_TW700` key in the existing
 local `TextStore`. Names may contain 1–80 characters. Importing a name already present
-adds a numeric suffix; explicitly saving an edited name replaces that name. Corrupt
+adds a numeric suffix; editing replaces the original entry in place and rejects a
+name that belongs to another preset. Corrupt
 entries are skipped individually, and unknown storage versions load no presets.
 The existing per-address EQ setting gains an optional `parametric` object for the
 last explicitly applied native preset; old graphic settings need no migration.
@@ -189,10 +270,11 @@ native editor's remembered draft and its activity-result launcher. Returning fro
 the picker could therefore discard the result and recreate Home, resembling a
 restart without a process crash.
 
-The picker launcher now lives unconditionally at the app root. An activity-scoped
+The import and export picker launchers live unconditionally at the app root. An activity-scoped
 `ParametricEditorViewModel` handles document reads and saves independently of the
 Bluetooth session, using `SavedStateHandle` for the raw draft text, selection,
-notices and pending URI. A root `SaveableStateHolder` preserves connected-screen
+notices and pending URI. The editor baseline, library selection and pending export
+text also survive recreation. A root `SaveableStateHolder` preserves connected-screen
 navigation by device address through reconnection. Native/graphic mode and the
 precision-review snapshot use saveable state. Imports do not invoke any transport
 or apply action. Provider errors are reported and logged with tag `PairFreePeq`;

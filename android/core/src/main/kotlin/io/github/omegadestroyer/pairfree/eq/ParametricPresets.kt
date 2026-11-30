@@ -38,6 +38,30 @@ class ParametricPresets(private val store: TextStore) {
 
     fun delete(name: String) = write(load().filter { it.name != name })
 
+    /** Editor saves must never overwrite another preset just because its name was entered. */
+    fun saveEdit(originalName: String?, preset: ParametricPreset) {
+        validate(preset)
+        val all = load()
+        require(originalName == null || all.any { it.name == originalName }) { "The original preset is no longer saved" }
+        require(all.none { it.name == preset.name && it.name != originalName }) { "A preset with that name already exists" }
+        write(if (originalName == null) all + preset else all.map { if (it.name == originalName) preset else it })
+    }
+
+    fun rename(originalName: String, name: String): ParametricPreset {
+        val preset = load().firstOrNull { it.name == originalName }
+            ?: throw IllegalArgumentException("The original preset is no longer saved")
+        return preset.copy(name = name.trim()).also { saveEdit(originalName, it) }
+    }
+
+    fun availableName(proposed: String): String {
+        val stem = proposed.trim().take(65)
+        val names = load().map { it.name }.toSet()
+        var name = stem
+        var suffix = 2
+        while (name in names) name = "$stem (${suffix++})"
+        return name
+    }
+
     private fun write(presets: List<ParametricPreset>) = store.put(KEY, buildJsonObject {
         put("version", VERSION)
         put("presets", JsonArray(presets.map(::encode)))

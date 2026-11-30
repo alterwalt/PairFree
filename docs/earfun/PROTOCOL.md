@@ -208,8 +208,9 @@ it is not just a terminator on this device. No interpretation is changed for oth
 preset's explicit preamp, repeated in each slot. Unlike the graphic writer, it
 preserves independently supplied frequency, gain, Q and type. Unused or disabled
 slots receive a 100 Hz, 0 dB, Q 1 peaking filter. Invalid parameters fail before any
-write. Values requiring wire quantization must be reviewed and accepted on screen;
-the saved originals remain intact.
+write. Tapping a saved preset accepts the encoder's nearest supported wire values.
+Optional Device precision details are available through the preset's long-press
+menu; the saved and exported originals remain intact.
 
 See [PARAMETRIC_EQ.md](PARAMETRIC_EQ.md) for supported TXT syntax, limits, local
 storage, reference vectors and remaining hardware uncertainties. The original TW700

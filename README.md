@@ -59,8 +59,9 @@ report) are the other two tabs. Screenshots with a SOUNDPEATS H3, using replies 
 
 From the next release, **EarFun Air Pro 4+ (TW700) native parametric EQ** supports local
 AutoEQ, Squiglink and Equalizer APO TXT imports, up to ten independent filters and preamp,
-with sliders, precise numerical entry and a response preview. Presets stay on the phone until
-explicitly applied; the existing graphic EQ remains available. Peaking EQ and persistence were
+with sliders, precise numerical entry and a response preview. PEQ opens a preset library:
+tap a preset to apply it, or long-press for Edit and other preset actions. Import, Save and APO TXT export stay
+local; switching GEQ/PEQ does not apply EQ. The existing graphic EQ remains available. Peaking EQ and persistence were
 verified on firmware 1.3.7. [Supported formats and limitations](docs/earfun/PARAMETRIC_EQ.md).
 
 Outside the app, a **home screen widget** and a **status notification** switch noise control and equalizer profiles without opening it:

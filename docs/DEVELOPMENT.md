@@ -67,6 +67,17 @@ cd android
 ./gradlew :protocol:test
 ```
 
+For the complete Android suite (including local preset and editor-state tests),
+the development APK and the release manifest check:
+
+```
+cd android
+./gradlew test :app:assembleDev :app:processReleaseMainManifest
+```
+
+The APK is written to `android/app/build/outputs/apk/dev/app-dev.apk`. Do not
+commit build outputs or `local.properties`.
+
 ## Probe from a PC
 
 The same information as the device report, for SOUNDPEATS earbuds, from a PC with Bluetooth

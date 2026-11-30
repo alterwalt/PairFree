@@ -37,6 +37,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -113,8 +114,10 @@ fun Text(
     style: TextStyle = Look.type.body,
     color: Color = Look.colors.text,
     textAlign: TextAlign? = null,
+    maxLines: Int = Int.MAX_VALUE,
+    overflow: androidx.compose.ui.text.style.TextOverflow = androidx.compose.ui.text.style.TextOverflow.Clip,
 ) {
-    BasicText(text, modifier, style.copy(color = color, textAlign = textAlign ?: style.textAlign))
+    BasicText(text, modifier, style.copy(color = color, textAlign = textAlign ?: style.textAlign), maxLines = maxLines, overflow = overflow)
 }
 
 /** A small label, in capitals where the look sets its labels so (Studio's are, in Plex Mono). */
@@ -161,6 +164,7 @@ fun AppButton(
     primary: Boolean = false,
     destructive: Boolean = false,
     enabled: Boolean = true,
+    contentPadding: androidx.compose.foundation.layout.PaddingValues = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp, vertical = 10.dp),
 ) {
     val c = Look.colors
     val shape = Look.shape.control
@@ -181,7 +185,7 @@ fun AppButton(
             .heightIn(min = Look.shape.touch)
             .surface(shape, fill, edge, raised = enabled)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 10.dp),
+            .padding(contentPadding),
         contentAlignment = Alignment.Center,
     ) {
         Text(text, style = Look.type.heading, color = ink, textAlign = TextAlign.Center)
@@ -685,14 +689,15 @@ fun TextEntryDialog(
     maxLength: Int,
     onDone: (String) -> Unit,
     onDismiss: () -> Unit,
+    dismissOnDone: Boolean = true,
 ) {
-    var text by remember { mutableStateOf(initial) }
+    var text by rememberSaveable(initial) { mutableStateOf(initial) }
     val focus = remember { FocusRequester() }
     val c = Look.colors
     val shape = Look.shape.control
     fun done() {
         if (text.isBlank()) return
-        onDismiss()
+        if (dismissOnDone) onDismiss()
         onDone(text)
     }
     AppDialog(title, onDismiss) {

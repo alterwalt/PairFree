@@ -50,10 +50,12 @@ import io.github.omegadestroyer.pairfree.ui.theme.Look
 fun PairFreeApp(vm: AppViewModel = viewModel()) {
     val editor: io.github.omegadestroyer.pairfree.eq.ParametricEditorViewModel = viewModel()
     val peqPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument(), editor::importDocument)
+    val peqExporter = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/plain"), editor::exportDocument)
     val screens = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
     androidx.compose.runtime.CompositionLocalProvider(
         LocalPeqEditor provides editor,
         LocalPeqImport provides { peqPicker.launch(arrayOf("text/*", "application/octet-stream")) },
+        LocalPeqExport provides { preset -> peqExporter.launch(editor.prepareExport(preset)) },
     ) {
         LifecycleStartEffect(vm) {
             vm.onStart()

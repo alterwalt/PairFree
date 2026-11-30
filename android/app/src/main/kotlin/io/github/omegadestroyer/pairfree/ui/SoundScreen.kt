@@ -8,6 +8,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -96,7 +97,8 @@ internal fun SoundScreen(
         }
         return
     }
-    var native by rememberSaveable { mutableStateOf(eq.setting.parametric != null) }
+    val hasNativeDraft = eq.target.parametric != null && LocalPeqEditor.current.sessionText.value != null
+    var native by rememberSaveable { mutableStateOf(eq.setting.parametric != null || hasNativeDraft) }
     if (eq.target.parametric != null && native) {
         ParametricEqScreen(eq, actions, onGraphic = { native = false })
         return
@@ -131,12 +133,8 @@ internal fun SoundScreen(
     val selected = band.coerceIn(gains.indices)
 
     TabContent {
-        Text(stringResource(R.string.tab_sound), style = Look.type.title)
-
-        if (eq.target.parametric != null) {
-            AppButton(stringResource(R.string.peq_title), { native = true }, Modifier.fillMaxWidth())
-            if (eq.setting.parametric != null) Text(stringResource(R.string.peq_graphic_hint), style = Look.type.small)
-        }
+        SoundHeader(native = false, onMode = if (eq.target.parametric != null) ({ native = it }) else null)
+        if (eq.setting.parametric != null) Text(stringResource(R.string.peq_graphic_hint), style = Look.type.small)
         // Profiles: Stock, presets, saved, and New. The row opens at the one on the earbuds.
         val chips = rememberLazyListState()
         LaunchedEffect(Unit) {
@@ -149,7 +147,8 @@ internal fun SoundScreen(
             }
             if (eq.target.hasCustom) item { Chip(stringResource(R.string.eq_new), selected = false) { actions.startNew() } }
         }
-        Label(stringResource(R.string.eq_on_earbuds, currentProfileName(eq)))
+        if (eq.target.parametric != null) LastAppliedEq(eq)
+        else Label(stringResource(R.string.eq_on_earbuds, currentProfileName(eq)))
         if (onHearingTest != null && eq.setting.parametric == null) AppButton(stringResource(R.string.hearing_test), onHearingTest, Modifier.fillMaxWidth())
         if (onFinder != null && eq.setting.parametric == null) AppButton(stringResource(R.string.finder_open), onFinder, Modifier.fillMaxWidth())
         if (!eq.known) {
@@ -263,6 +262,37 @@ internal fun SoundScreen(
             onDismiss = { deleting = null },
             destructive = true,
         )
+    }
+}
+
+/** The native and graphic views share the same title and the app's existing choice control. */
+@Composable
+internal fun SoundHeader(native: Boolean, onMode: ((Boolean) -> Unit)?) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(stringResource(R.string.tab_sound), Modifier.weight(1f), style = Look.type.title)
+        if (onMode != null) Segmented(listOf(false, true), native,
+            { stringResource(if (it) R.string.peq_mode else R.string.geq_mode) }, onMode, Modifier.width(132.dp))
+    }
+}
+
+@Composable
+internal fun LastAppliedEq(eq: EqState) {
+    var info by rememberSaveable { mutableStateOf(false) }
+    val mode = stringResource(if (eq.setting.parametric != null) R.string.peq_mode else R.string.geq_mode)
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(stringResource(R.string.peq_last_applied, if (eq.known) "$mode · ${currentProfileName(eq)}" else currentProfileName(eq)),
+            Modifier.weight(1f), style = Look.type.small, color = Look.colors.secondaryText,
+            maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+        InfoButton(info) { info = true }
+    }
+    if (info) AppDialog(stringResource(R.string.peq_info), { info = false }) {
+        Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(R.string.peq_last_applied_note), style = Look.type.small)
+            Text(stringResource(R.string.peq_hint), style = Look.type.small)
+            Text(stringResource(R.string.peq_resolution_body), style = Look.type.small)
+            Text(stringResource(R.string.peq_management_hint), style = Look.type.small)
+        }
+        AppButton(stringResource(R.string.close), { info = false }, Modifier.fillMaxWidth())
     }
 }
 

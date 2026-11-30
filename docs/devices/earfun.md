@@ -21,8 +21,9 @@ What it shows, where the model has it:
 - **TW700 native parametric EQ (Android, next release):** import local AutoEQ, Squiglink or
   Equalizer APO TXT presets and edit up to ten independent peaking, low-shelf or high-shelf
   filters with frequency, gain, Q and preamp. Sliders, exact numerical fields and a response
-  preview share the existing theme. Saving stays local; applying requires an explicit action
-  and review of any device-precision adjustments. Duplicate frequencies are valid. Shelf
+  preview share the existing theme. Saving stays local; tapping a saved preset applies it.
+  Long-press for editing, management and optional device-precision information. Original
+  values remain exact in storage and export. Duplicate frequencies are valid. Shelf
   encoding is tested against the reference, but shelf acoustics are not yet verified.
   [Format, limits and remaining uncertainties](../earfun/PARAMETRIC_EQ.md).
 - **Controls:** what one, two and three taps and press and hold do on each earbud, the call gestures on the Air

@@ -15,26 +15,81 @@ import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
 
 /** Activity-scoped: a picker result must outlive the Bluetooth screen that launched it. */
-class ParametricEditorViewModel(app: Application, private val saved: SavedStateHandle) : AndroidViewModel(app) {
+class ParametricEditorViewModel @JvmOverloads constructor(
+    app: Application, private val saved: SavedStateHandle,
+    store: TextStore = PrefsTextStore(app.hub.prefs),
+) : AndroidViewModel(app) {
     val draftText = saved.getStateFlow("peq_draft", ParametricDraft(app.getString(R.string.peq_new_name)).encode())
     val selected = saved.getStateFlow("peq_selected", 0)
     val error = saved.getStateFlow<String?>("peq_error", null)
     val notice = saved.getStateFlow<Int?>("peq_notice", null)
     val importing = MutableStateFlow(false)
-    private val presets = ParametricPresets(PrefsTextStore(app.hub.prefs))
+    val sessionText = saved.getStateFlow<String?>("peq_edit_session", null)
+    val librarySelection = saved.getStateFlow<String?>("peq_library_selection", null)
+    private val presets = ParametricPresets(store)
     val profiles = MutableStateFlow(presets.load())
 
-    fun edit(draft: ParametricDraft) { saved["peq_initialized"] = true; saved["peq_draft"] = draft.encode(); saved["peq_error"] = null; saved["peq_notice"] = null }
-    fun initialize(preset: ParametricPreset?) {
-        if (saved.get<Boolean>("peq_initialized") == true) return
-        if (preset != null) edit(ParametricDraft.from(preset))
-        saved["peq_initialized"] = true
-    }
+    fun edit(draft: ParametricDraft) { saved["peq_draft"] = draft.encode(); saved["peq_error"] = null; saved["peq_notice"] = null }
     fun select(index: Int) { saved["peq_selected"] = index }
-    fun message(value: Int) { saved["peq_notice"] = value }
+    fun message(value: Int) { saved["peq_notice"] = value; saved["peq_error"] = null }
     fun error(value: String?) { saved["peq_error"] = value }
-    fun save(preset: ParametricPreset) { presets.save(preset); profiles.value = presets.load() }
-    fun delete(name: String) { presets.delete(name); profiles.value = presets.load() }
+    private fun save(preset: ParametricPreset) { presets.save(preset); profiles.value = presets.load() }
+    fun delete(name: String) {
+        presets.delete(name)
+        profiles.value = presets.load()
+        if (librarySelection.value == name) choose(profiles.value.firstOrNull()?.name)
+        message(R.string.peq_deleted)
+    }
+    fun choose(name: String?) { saved["peq_library_selection"] = name; saved["peq_notice"] = null }
+    fun begin(preset: ParametricPreset? = null) {
+        val draft = preset?.let(ParametricDraft::from)
+            ?: ParametricDraft(presets.availableName(getApplication<Application>().getString(R.string.peq_new_name)))
+        saved["peq_edit_session"] = ParametricEditSession(draft, preset?.name).encode()
+        edit(draft)
+        select(0)
+    }
+    fun cancel() {
+        sessionText.value?.let { edit(ParametricEditSession.decode(it).initial) }
+        saved["peq_edit_session"] = null
+    }
+    fun saveDraft(preset: ParametricPreset) {
+        val session = sessionText.value?.let(ParametricEditSession::decode) ?: return
+        presets.saveEdit(session.originalName, preset)
+        profiles.value = presets.load()
+        choose(preset.name)
+        saved["peq_edit_session"] = null
+        message(R.string.peq_saved)
+    }
+    fun rename(original: String, name: String) {
+        val preset = presets.rename(original, name)
+        profiles.value = presets.load()
+        choose(preset.name)
+        error(null)
+    }
+
+    /** Snapshot before launching the picker: selection and the connected screen can disappear meanwhile. */
+    fun prepareExport(preset: ParametricPreset): String {
+        saved["peq_export_text"] = ParametricExport.text(preset)
+        return preset.name.replace(Regex("[\\\\/:*?\"<>|\\p{Cntrl}]"), "_") + ".txt"
+    }
+    fun exportDocument(uri: Uri?) {
+        val text = saved.get<String>("peq_export_text")
+        saved["peq_export_text"] = null
+        if (uri == null || text == null) return
+        viewModelScope.launch {
+            try {
+                withContext(Dispatchers.IO) {
+                    val stream = getApplication<Application>().contentResolver.openOutputStream(uri)
+                        ?: throw java.io.IOException("Cannot open TXT for writing")
+                    stream.use { it.write(text.toByteArray(Charsets.UTF_8)) }
+                }
+                message(R.string.eq_exported)
+            } catch (e: CancellationException) { throw e
+            } catch (e: Exception) {
+                error(getApplication<Application>().getString(R.string.eq_export_failed) + ": " + (e.message ?: e.javaClass.simpleName))
+            }
+        }
+    }
 
     fun importDocument(uri: Uri?) {
         if (uri == null) return
@@ -70,13 +125,11 @@ class ParametricEditorViewModel(app: Application, private val saved: SavedStateH
                 val eq = ParametricTxt.parse(text)
                 EarfunPeq.validate(eq)
                 val stem = filename.substringBeforeLast('.', filename).trim().take(65).ifEmpty { app.getString(R.string.peq_new_name) }
-                var name = stem
-                var suffix = 2
-                while (presets.load().any { it.name == name }) name = "$stem (${suffix++})"
-                val preset = ParametricPreset(name, eq)
+                val preset = ParametricPreset(presets.availableName(stem), eq)
                 save(preset) // No Bluetooth or apply action, including while disconnected.
                 edit(ParametricDraft.from(preset))
                 select(0)
+                choose(preset.name)
                 message(R.string.peq_imported)
             } catch (e: CancellationException) { throw e
             } catch (e: Exception) {
