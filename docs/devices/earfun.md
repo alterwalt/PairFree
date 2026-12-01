@@ -17,7 +17,8 @@ What it shows, where the model has it:
   to 4) and the kind of ambient sound.
 - **Sound:** the equalizer: EarFun's preset curves and a curve of your own, 10 bands from -6 to 6 dB (6 bands
   from -10 to 10 dB on the Air S, ATVEL Tune S5 ProX and Free 2S); spatial audio. The earbuds cannot report
-  their EQ, so PairFree shows the one this phone last set.
+  their EQ, so PairFree shows the one this phone last set. Each band's frequency and Q (width) can be changed; not
+  yet tried on earbuds.
 - **TW700 native parametric EQ (Android, next release):** import local AutoEQ, Squiglink or
   Equalizer APO TXT presets and edit up to ten independent peaking, low-shelf or high-shelf
   filters with frequency, gain, Q and preamp. Sliders, exact numerical fields and a response

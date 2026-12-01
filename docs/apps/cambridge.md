@@ -80,6 +80,9 @@ PairFree controls earbuds of other brands too:
 - [Sennheiser](https://omega-destroyer.github.io/PairFree/open-source-sennheiser-app/)
 - [Jabra](https://omega-destroyer.github.io/PairFree/open-source-jabra-app/)
 - [Skullcandy](https://omega-destroyer.github.io/PairFree/open-source-skullcandy-app/)
+- [Baseus](https://omega-destroyer.github.io/PairFree/open-source-baseus-app/)
+- [Dell Audio](https://omega-destroyer.github.io/PairFree/open-source-dell-app/)
+- [Fairphone](https://omega-destroyer.github.io/PairFree/open-source-fairbuds-app/)
 - [Huawei and Honor](https://omega-destroyer.github.io/PairFree/open-source-huawei-app/)
 - [OnePlus and OPPO](https://omega-destroyer.github.io/PairFree/open-source-oneplus-app/)
 

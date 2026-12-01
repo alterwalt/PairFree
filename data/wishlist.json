@@ -50,12 +50,6 @@
       "reported": "issue #84"
     },
     {
-      "id": "dell-eb525",
-      "brand": "dell",
-      "what": "Dell Pro Plus earbuds EB525: a new vendor. PairFree does not list them, so no report can be made from the app; Dell's app is not among the reference APKs.",
-      "reported": "issue #87"
-    },
-    {
       "id": "samsung-manager-holds-channel",
       "brand": "samsung",
       "what": "When a Samsung earbuds manager package (com.samsung.accessory.atticmgr and its siblings) is installed it holds the channel and PairFree's closes every few seconds; say so on the connect screen.",
@@ -68,10 +62,52 @@
       "reported": "issue #59"
     },
     {
-      "id": "arabic-script-font",
+      "id": "epos-headsets",
       "brand": "all",
-      "what": "IBM Plex Sans Arabic beside the app's IBM Plex font, for a consistent look in Persian and Arabic.",
-      "reported": "issue #89"
+      "what": "EPOS headsets (EPOS C20).",
+      "reported": "issue #95"
+    },
+    {
+      "id": "aukey-earbuds",
+      "brand": "all",
+      "what": "AUKEY earbuds (EP-N5).",
+      "reported": "issue #95"
+    },
+    {
+      "id": "phone-device-names",
+      "brand": "all",
+      "what": "Show the name the user gave a device in Android's settings, so two of one model can be told apart (reports keep the real name).",
+      "reported": "issue #95"
+    },
+    {
+      "id": "eq-tuning-jabra",
+      "brand": "jabra",
+      "what": "Frequency and Q on Jabra: Sound+ has no flat curve of its own to go back to, so it is off. It could be turned on with the bands first read as the defaults, if the owner accepts that those may not be the factory ones.",
+      "reported": "equalizer tuning, 2026-11-29"
+    },
+    {
+      "id": "fairbuds-2-sdk-noise-extras",
+      "brand": "fairbuds",
+      "what": "Adaptive ANC, in-ear ANC and conversation denoising on the Fairbuds 2: calls in Airoha's SDK only; needs proof the earbuds implement them.",
+      "reported": "2026-11-30"
+    },
+    {
+      "id": "fairbuds-2-touch-remap",
+      "brand": "fairbuds",
+      "what": "Remapping the Fairbuds 2's touches. It would write the key map in the earbuds' stored settings in a layout Fairphone's app never writes, which the owner's NV rule does not cover.",
+      "reported": "2026-11-30"
+    },
+    {
+      "id": "fairbuds-11-firmware-switches",
+      "brand": "fairbuds",
+      "what": "The 6.5 noise, wear and find commands on revision 1.1 (6.6), which has no image to check.",
+      "reported": "2026-11-30"
+    },
+    {
+      "id": "fairbuds-xl-stored-settings",
+      "brand": "fairbuds",
+      "what": "The XL firmware stores a standby timer, transparency level, ANC type and ANC button choices that Fairphone's app does not offer. Their message numbers are not established: the handler is XAP code, for which no disassembler has been tried or written yet.",
+      "reported": "2026-11-30"
     }
   ]
 }

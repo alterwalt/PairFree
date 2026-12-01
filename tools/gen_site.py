@@ -207,6 +207,41 @@ BRANDS = [
         notes="Skullcandy support is read from the Skullcandy app 5.0.6 and its SDK. It has not been tried with PairFree on any product yet.",
     ),
     dict(
+        slug="baseus", page="baseus", name="Baseus", app="the Baseus app",
+        title="Open-source Baseus app alternative",
+        lead="PairFree is a free, open-source app for adjusting supported Baseus audio devices over Bluetooth on Android and Windows, without an account.",
+        does=[
+            "Battery, noise modes and cancellation strength.",
+            "Eight-band custom EQ, presets, spatial audio and bass boost.",
+            "Button assignments, sleep mode, volume limit and connection settings.",
+        ],
+        notes="Baseus coverage comes from the Android 2.18.0 app and public configuration. Bowie MH1 and Bowie MC2 NC have virtual test results. The supported-device table records which models still need service discovery or physical tests.",
+    ),
+    dict(
+        slug="dell", page="dell", name="Dell Audio", app="Dell Audio",
+        title="Open-source Dell Audio app alternative",
+        lead="PairFree is a free, open-source Android and Windows app that controls Dell headsets, earbuds and speakerphone without the Dell Audio app: no account, no internet access.",
+        does=[
+            "Battery, noise control and transparency levels, on the models that have them.",
+            "The equalizer: the headset's presets and your own curve with each band's frequency and Q, saved to the device.",
+            "Wear detection, sidetone, microphone noise cancelling, busy light and automatic power off, as the device reports them.",
+            "The EB525's press controls and case, and a find sound on the models that have one.",
+        ],
+        notes="Dell support is read from the Dell Audio app 1.2.0. It has not been tried with PairFree on any product yet.",
+    ),
+    dict(
+        slug="fairbuds", page="fairbuds", name="Fairphone", app="Fairbuds",
+        title="Open-source Fairbuds app alternative",
+        lead="PairFree is a free, open-source Android and Windows app that controls Fairphone's Fairbuds, Fairbuds 2 and Fairbuds XL without the Fairbuds app: no account, no internet access.",
+        does=[
+            "Battery, and on the Fairbuds 2 noise control with its levels.",
+            "The equalizer: the earbuds' presets and your own curve, with each band's frequency and Q on the Fairbuds 2 and XL.",
+            "Noise control, wear detection and find on the original Fairbuds with firmware 6.5, which the Fairbuds app does not offer.",
+            "Find my earbuds on the Fairbuds 2, and the XL's indicator light and voice prompts.",
+        ],
+        notes="Fairphone support is read from the Fairbuds app 5.3.0 and the firmware it carries. It has not been tried with PairFree on any product yet.",
+    ),
+    dict(
         slug="huawei", page="huawei", name="Huawei and Honor", app="HUAWEI Audio Connect (formerly AI Life)",
         title="Open-source HUAWEI AI Life alternative for FreeBuds",
         lead="PairFree is a free, open-source Android and Windows app that controls Huawei FreeBuds, FreeClip, FreeLace, Eyewear and Honor earbuds without HUAWEI AI Life: no account, no internet access.",

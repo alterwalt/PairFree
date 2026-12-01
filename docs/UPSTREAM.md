@@ -106,3 +106,22 @@ OpenSCQ30 (commit bc77a29) sets `voice_prompt` on these with `01 90` (`common/mo
 their "voice prompt" switch from the state byte its parser names the touch tone (`A3876AnalysisService`, `A3878AnalysisService`) and writes it as the touch
 tone, `01 83` (`A3876MoreDataProvider`, `SoundcoreMoreVM.sendTouchToneCmd`). PairFree follows the app. Not tried on the earbuds, so which of the two (or
 both) the earbuds take is not known.
+
+## Baseus MH1 headphones control utility
+
+The collaborator supplied `Baseus_MH1_headphones_ctl-main.zip` with a Python utility and its vendor-app captures.
+The archive has no license file. PairFree uses the capture facts and independently implements the protocol.
+
+- Captured SDP and control packets confirm the Bowie MH1 raw serial route. The utility names `BA01` as both status and reset.
+  `HeadPhoneMainActivity` sends it as a status query, and the capture shows the status fields it returns.
+- The capture notes include eight-band custom EQ examples. Baseus 2.18.0's `EarEqDefaultRegulationPresenter`
+  establishes the encoding, and the custom EQ UI checks `AA31` for status 1.
+- The utility leaves sleep mode and some gesture assignments outside its scope. The APK supplies the sleep switch at
+  `SleepHelperViewModel.N`, the local timer in `SleepHelperActivity`, and the MH1 gesture lists under `assets/gesture/`.
+  See [Baseus protocol](baseus/PROTOCOL.md).
+
+## Fairbuds EQ tool (Fairphone)
+
+[jurf/fairbuds](https://github.com/jurf/fairbuds), MIT, revision `985dac10af87cddda509fe4bbf9bbcb2cf0d1429`.
+It confirms the QXW GATT path and gain encoding on original Fairbuds. Its eight-band writer and
+presets differ from Fairbuds Android 5.3.0, whose five-row write does not fit firmware 6.5 (its handler copies eight rows). PairFree follows the tool and the firmware there. See [Fairbuds protocol](fairbuds/PROTOCOL.md) for the evidence.

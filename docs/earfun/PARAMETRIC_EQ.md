@@ -1,5 +1,8 @@
 # TW700 native parametric EQ
 
+The [upstream v0.22.0 integration report](UPSTREAM_INTEGRATION.md) covers coexistence
+with upstream's adjustable-band EQ, profile compatibility and verification.
+
 On an EarFun Air Pro 4+ (TW700), open Sound → PEQ. The preset library is the first
 screen. Its header, response preview, last-applied indicator and actions stay fixed;
 only the preset list scrolls. GEQ/PEQ changes the view without applying anything.
